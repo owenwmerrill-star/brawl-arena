@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060713">
+  <title>Rift Rumble — Local 1v1 Platform Brawler</title>
+  <link rel="stylesheet" href="styles.css?v=19">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">RIFT RUMBLE</div>
+          <div class="brand-sub">2P LOCAL · 1P VS CPU</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="chip-button" id="soundBtn" type="button" aria-pressed="true">SOUND: ON</button>
+        <button class="chip-button" id="fullBtn" type="button">FULLSCREEN</button>
+      </div>
+    </header>
+
+    <main class="arena" id="arena">
+      <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Rift Rumble game arena. Use the controls below."></canvas>
+      <div class="scanlines" aria-hidden="true"></div>
+
+      <section class="overlay" id="modeScreen" aria-labelledby="modeTitle">
+        <div class="menu-inner menu-inner--mode">
+          <div class="kicker">ENTER THE RIFT</div>
+          <h1 class="menu-title" id="modeTitle">RIFT <span>RUMBLE</span></h1>
+          <p class="menu-sub">Choose how you brawl — same arena, same rules.</p>
+
+          <div class="mode-grid" id="modeGrid" role="listbox" aria-label="Game mode select">
+            <button class="mode-card" type="button" role="option" data-mode="2p" aria-selected="false">
+              <span class="mode-badge">2 PLAYER</span>
+              <span class="mode-icon mode-icon--vs" aria-hidden="true"><i></i><i></i></span>
+              <span class="mode-name">LOCAL VERSUS</span>
+              <span class="mode-desc">Two fighters, one keyboard. Full hands-on control for both players.</span>
+              <span class="mode-keys"><kbd>A</kbd><kbd>D</kbd> P1 <em>·</em> <kbd>←</kbd><kbd>→</kbd> P2</span>
+            </button>
+            <button class="mode-card" type="button" role="option" data-mode="1p" aria-selected="false">
+              <span class="mode-badge">1 PLAYER</span>
+              <span class="mode-icon mode-icon--cpu" aria-hidden="true"><i></i><i></i></span>
+              <span class="mode-name">VS COMPUTER</span>
+              <span class="mode-desc">A CPU fighter that chases, attacks, dodges, and recovers — no unfair edges.</span>
+              <span class="mode-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd></span>
+            </button>
+          </div>
+
+          <p class="mode-hint">
+            <kbd>A</kbd><kbd>D</kbd> CHOOSE <em>·</em> <kbd>ENTER</kbd> CONFIRM <em>·</em> CLICK TO SELECT
+          </p>
+        </div>
+      </section>
+
+      <section class="overlay" id="menuScreen" aria-labelledby="menuTitle" hidden>
+        <div class="menu-inner">
+          <div class="kicker">ENTER THE RIFT</div>
+          <h1 class="menu-title" id="menuTitle">RIFT <span>RUMBLE</span></h1>
+          <p class="menu-sub">A local 1v1 platform brawler. Raise their damage. Launch them into the void.</p>
+
+          <div class="char-select">
+            <div class="char-grid" id="charGrid" aria-label="Character select"></div>
+            <p class="char-hint">
+              <span>P1 <kbd>A</kbd><kbd>D</kbd> PICK</span>
+              <span id="p2PickHint">P2 <kbd>←</kbd><kbd>→</kbd> PICK</span>
+              <span>CLICK CARD = P1 · SHIFT+CLICK = P2</span>
+            </p>
+          </div>
+
+          <div class="map-select">
+            <div class="map-grid" id="mapGrid" aria-label="Map select"></div>
+            <p class="map-hint">
+              <span>P1 <kbd>W</kbd><kbd>S</kbd> · P2 <kbd>↑</kbd><kbd>↓</kbd> SET MAP</span>
+            </p>
+          </div>
+
+          <button class="primary-button" id="startBtn" type="button">
+            <span>START MATCH</span>
+            <small>ENTER</small>
+          </button>
+          <p class="menu-meta">FIRST TO 3 STOCKS · 3:00 TIMER · HIGHER DAMAGE = BIGGER LAUNCH · <kbd>ESC</kbd> MODE SELECT</p>
+        </div>
+      </section>
+
+      <section class="overlay overlay--compact" id="pauseScreen" aria-labelledby="pauseTitle" hidden>
+        <div class="dialog">
+          <div class="kicker">MATCH PAUSED</div>
+          <h2 class="dialog-title" id="pauseTitle">TAKE A BREATH</h2>
+          <p class="dialog-sub">Press <kbd>ESC</kbd> or <kbd>P</kbd> to jump back in.</p>
+          <div class="button-row">
+            <button class="primary-button primary-button--small" id="resumeBtn" type="button"><span>RESUME</span></button>
+            <button class="ghost-button" id="restartBtn" type="button">RESTART</button>
+            <button class="ghost-button" id="quitBtn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay" id="resultScreen" aria-labelledby="resultTitle" hidden>
+        <div class="result-inner">
+          <div class="kicker">MATCH COMPLETE</div>
+          <h2 class="result-title" id="resultTitle">NOVA WINS</h2>
+          <p class="result-reason" id="resultReason">LAST FIGHTER STANDING</p>
+          <div class="result-stats" id="resultStats"></div>
+          <p class="result-hint">CHANGE FIGHTERS: P1 <kbd>A</kbd><kbd>D</kbd> · <span id="p2ResultHint">P2 <kbd>←</kbd><kbd>→</kbd></span></p>
+          <div class="button-row">
+            <button class="primary-button primary-button--small" id="rematchBtn" type="button"><span>REMATCH</span><small>ENTER</small></button>
+            <button class="ghost-button" id="menuBtn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="control-deck" aria-label="Controls">
+      <div class="deck-card deck-card--nova">
+        <div class="deck-label"><span class="dot"></span> PLAYER 1 · NOVA</div>
+        <div class="deck-keys">
+          <span><kbd>A</kbd><kbd>D</kbd> MOVE</span>
+          <span><kbd>A</kbd><kbd>A</kbd> DODGE</span>
+          <span><kbd>W</kbd> JUMP</span>
+          <span><kbd>S</kbd> DROP</span>
+          <span><kbd>F</kbd> STRIKE</span>
+          <span><kbd>G</kbd> SMASH</span>
+          <span><kbd>H</kbd> SPECIAL</span>
+        </div>
+      </div>
+      <div class="deck-center">
+        <div class="deck-rule"></div>
+        <div class="deck-emblem">VS</div>
+        <div class="deck-rule"></div>
+      </div>
+      <div class="deck-card deck-card--kai">
+        <div class="deck-label"><span class="dot"></span> PLAYER 2 · KAI</div>
+        <div class="deck-keys">
+          <span><kbd>←</kbd><kbd>→</kbd> MOVE</span>
+          <span><kbd>←</kbd><kbd>←</kbd> DODGE</span>
+          <span><kbd>↑</kbd> JUMP</span>
+          <span><kbd>↓</kbd> DROP</span>
+          <span><kbd>,</kbd> STRIKE</span>
+          <span><kbd>.</kbd> SMASH</span>
+          <span><kbd>/</kbd> SPECIAL</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="tips">
+      <span><b>TIP</b> Double-tap a move key to dodge (brief invincibility). Strike reflects enemy shots — time it. Hold DROP to fall through platforms.</span>
+      <span><b>KO</b> Blast zones are beyond every edge of the arena. Double-jump to recover.</span>
+    </footer>
+  </div>
+  <script src="game.js?v=19"></script>
+</body>
+</html>
